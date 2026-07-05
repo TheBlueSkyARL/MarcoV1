@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "macrov1",
+  "version": "${version}",
+  "name": "MacroV1",
+  "description": "A client-side macro mod with hotkeys, recording, playback, loops, and saved macro files.",
+  "authors": [
+    "hongminh54"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/macrov1/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "com.hongminh54.client.MacroV1DataGenerator"
+    ],
+    "client": [
+      "com.hongminh54.client.MacroV1Client"
+    ],
+    "main": [
+      "com.hongminh54.MacroV1"
+    ]
+  },
+  "mixins": [
+    "macrov1.mixins.json",
+    {
+      "config": "macrov1.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

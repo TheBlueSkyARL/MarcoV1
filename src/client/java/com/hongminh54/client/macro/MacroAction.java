@@ -1,5 +1,7 @@
 package com.hongminh54.client.macro;
 
+import net.minecraft.text.Text;
+
 public class MacroAction {
     public MacroActionType type = MacroActionType.WAIT;
     public String value = "";
@@ -44,12 +46,12 @@ public class MacroAction {
 
     public String displayText() {
         return switch (type) {
-            case WAIT -> "Wait " + ticks + " ticks";
-            case CHAT -> "Chat: " + value;
-            case COMMAND -> "Command: /" + value;
-            case KEY -> "Hold " + value + " for " + ticks + " ticks";
-            case KEY_DOWN -> "Key down: " + value;
-            case KEY_UP -> "Key up: " + value;
+            case WAIT -> Text.translatable("macrov1.action.wait", ticks).getString();
+            case CHAT -> Text.translatable("macrov1.action.chat", value).getString();
+            case COMMAND -> Text.translatable("macrov1.action.command", value).getString();
+            case KEY -> Text.translatable("macrov1.action.key", value, ticks).getString();
+            case KEY_DOWN -> Text.translatable("macrov1.action.key_down", value).getString();
+            case KEY_UP -> Text.translatable("macrov1.action.key_up", value).getString();
         };
     }
 }

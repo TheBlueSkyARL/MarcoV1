@@ -54,6 +54,9 @@ public class MacroManager {
     }
 
     public void playSelected(int loopCount, int loopDelayTicks) {
+        if (recorder.isRecording()) {
+            recorder.stop();
+        }
         player.play(macros.get(selectedMacro), loopCount, loopDelayTicks);
     }
 
@@ -366,7 +369,7 @@ public class MacroManager {
     }
 
     public String loopText(int loopCount) {
-        return loopCount < 0 ? "INF" : Integer.toString(loopCount);
+        return loopCount < 0 ? "Infinite" : Integer.toString(loopCount);
     }
 
     private MacroSettings copySettings(MacroSettings source) {

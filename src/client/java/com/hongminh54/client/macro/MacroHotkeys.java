@@ -1,5 +1,6 @@
 package com.hongminh54.client.macro;
 
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
@@ -12,7 +13,7 @@ public final class MacroHotkeys {
             return "None";
         }
 
-        return InputUtil.fromKeyCode(code, 0).getLocalizedText().getString();
+        return InputUtil.fromKeyCode(new KeyInput(code, 0, 0)).getLocalizedText().getString();
     }
 
     public static int fromName(String name) {

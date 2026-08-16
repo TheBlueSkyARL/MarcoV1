@@ -1,5 +1,6 @@
 package com.hongminh54.client.macro;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -20,20 +21,17 @@ public class EditMacroScreen extends Screen {
     private MacroActionType editingType = MacroActionType.WAIT;
     private String initialValue = "";
     private String initialTicks = "20";
+    private ButtonWidget upButton;
+    private ButtonWidget downButton;
+    private ButtonWidget copyButton;
+    private ButtonWidget deleteButton;
+    private ButtonWidget loadButton;
+    private ButtonWidget updateButton;
 
     public EditMacroScreen(MacroManager manager, Screen parent) {
-        super(Text.literal("Edit Macro"));
+        super(Text.translatable("macrov1.gui.edit_actions"));
         this.manager = manager;
         this.parent = parent;
-    }
-
-    private EditMacroScreen(MacroManager manager, Screen parent, int selectedIndex, int scrollOffset, MacroActionType editingType, String value, String ticks) {
-        this(manager, parent);
-        this.selectedIndex = selectedIndex;
-        this.scrollOffset = scrollOffset;
-        this.editingType = editingType;
-        this.initialValue = value;
-        this.initialTicks = ticks;
     }
 
     @Override
@@ -44,44 +42,40 @@ public class EditMacroScreen extends Screen {
         int listWidth = columnWidth();
         int editorWidth = columnWidth();
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Up"), button -> {
+        upButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.up"), button -> {
             if (selectedIndex > 0) {
                 manager.moveAction(selectedIndex, -1);
                 selectedIndex--;
                 ensureSelectedVisible();
-                refresh();
             }
         }).dimensions(left, top + 176, listWidth / 4 - 4, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Down"), button -> {
+        downButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.down"), button -> {
             Macro macro = manager.getSelectedMacroObject();
             if (selectedIndex >= 0 && selectedIndex < macro.actions.size() - 1) {
                 manager.moveAction(selectedIndex, 1);
                 selectedIndex++;
                 ensureSelectedVisible();
-                refresh();
             }
         }).dimensions(left + listWidth / 4, top + 176, listWidth / 4 - 4, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Copy"), button -> {
+        copyButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.copy"), button -> {
             if (selectedIndex >= 0) {
                 manager.duplicateAction(selectedIndex);
                 selectedIndex++;
                 ensureSelectedVisible();
-                refresh();
             }
         }).dimensions(left + listWidth / 2, top + 176, listWidth / 4 - 4, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Delete"), button -> {
+        deleteButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.delete"), button -> {
             if (selectedIndex >= 0) {
                 manager.deleteAction(selectedIndex);
                 Macro macro = manager.getSelectedMacroObject();
                 selectedIndex = Math.min(selectedIndex, macro.actions.size() - 1);
                 ensureSelectedVisible();
-                refresh();
             }
         }).dimensions(left + listWidth * 3 / 4, top + 176, listWidth / 4, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Type: " + typeLabel()), button -> {
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.type", typeLabel()), button -> {
             editingType = nextType(editingType);
-            button.setMessage(Text.literal("Type: " + typeLabel()));
+            button.setMessage(Text.translatable("macrov1.gui.type", typeLabel()));
         }).dimensions(right, top + 28, editorWidth, 20).build());
 
         valueField = new TextFieldWidget(textRenderer, right, top + 74, editorWidth, 20, Text.empty());
@@ -92,25 +86,35 @@ public class EditMacroScreen extends Screen {
         addDrawableChild(valueField);
         addDrawableChild(ticksField);
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Load Selected"), button -> loadSelected())
+        loadButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.load_selected"), button -> loadSelected())
                 .dimensions(right, top + 148, editorWidth, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Add"), button -> {
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.add"), button -> {
             int target = selectedIndex < 0 ? manager.getSelectedMacroObject().actions.size() : selectedIndex + 1;
             manager.insertAction(target, buildAction());
             selectedIndex = target;
             ensureSelectedVisible();
-            refresh();
         }).dimensions(right, top + 174, editorWidth / 2 - 4, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Update"), button -> {
+        updateButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.update"), button -> {
             if (selectedIndex >= 0) {
                 manager.updateAction(selectedIndex, buildAction());
-                refresh();
             }
         }).dimensions(right + editorWidth / 2 + 4, top + 174, editorWidth / 2 - 4, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Back"), button -> close())
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.back"), button -> close())
                 .dimensions(right, top + 202, editorWidth, 20)
                 .build());
+    }
+
+    @Override
+    public void tick() {
+        Macro macro = manager.getSelectedMacroObject();
+        boolean hasSelection = selectedIndex >= 0 && selectedIndex < macro.actions.size();
+        upButton.active = selectedIndex > 0;
+        downButton.active = hasSelection && selectedIndex < macro.actions.size() - 1;
+        copyButton.active = hasSelection;
+        deleteButton.active = hasSelection;
+        loadButton.active = hasSelection;
+        updateButton.active = hasSelection;
     }
 
     @Override
@@ -122,17 +126,19 @@ public class EditMacroScreen extends Screen {
         int right = rightColumn();
         int top = top();
 
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Edit: " + macro.name), center, top - 14, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, Text.literal("Actions"), left, top + 8, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, Text.literal("Action Editor"), right, top + 8, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, Text.literal("Value"), right, top + 60, 0xDDDDDD);
-        context.drawTextWithShadow(textRenderer, Text.literal("Ticks"), right, top + 106, 0xDDDDDD);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("macrov1.gui.edit_title", macro.name), center, top - 14, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.translatable("macrov1.gui.actions_label"), left, top + 8, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.translatable("macrov1.gui.action_editor"), right, top + 8, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.translatable("macrov1.gui.value"), right, top + 60, 0xDDDDDD);
+        context.drawTextWithShadow(textRenderer, Text.translatable("macrov1.gui.ticks"), right, top + 106, 0xDDDDDD);
 
         renderActionList(context, macro.actions, left, top + 28);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean flag) {
+        double mouseX = click.x();
+        double mouseY = click.y();
         int left = leftColumn();
         int top = top() + 28;
         int listWidth = columnWidth();
@@ -144,14 +150,14 @@ public class EditMacroScreen extends Screen {
             }
 
             int y = top + row * 20;
-            if (mouseX >= left && mouseX <= left + listWidth && mouseY >= y && mouseY <= y + 18) {
+            if (mouseX >= left && mouseX <= left + listWidth && mouseY >= y && mouseY <= y + 20) {
                 selectedIndex = index;
                 loadSelected();
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, flag);
     }
 
     @Override
@@ -184,7 +190,7 @@ public class EditMacroScreen extends Screen {
                 String text = index + 1 + ". " + actions.get(index).displayText();
                 context.drawTextWithShadow(textRenderer, Text.literal(trim(text, Math.max(18, listWidth / 7))), x + 4, rowY + 5, 0xFFFFFF);
             } else {
-                context.drawTextWithShadow(textRenderer, Text.literal("- empty -"), x + 4, rowY + 5, 0x777777);
+                context.drawTextWithShadow(textRenderer, Text.translatable("macrov1.gui.empty"), x + 4, rowY + 5, 0x777777);
             }
         }
     }
@@ -219,8 +225,8 @@ public class EditMacroScreen extends Screen {
         return values[(type.ordinal() + 1) % values.length];
     }
 
-    private String typeLabel() {
-        return editingType.name().toLowerCase();
+    private Text typeLabel() {
+        return Text.translatable("macrov1.type." + editingType.name());
     }
 
     private void ensureSelectedVisible() {
@@ -231,20 +237,6 @@ public class EditMacroScreen extends Screen {
             scrollOffset = selectedIndex - VISIBLE_ACTIONS + 1;
         }
         scrollOffset = Math.max(0, scrollOffset);
-    }
-
-    private void refresh() {
-        if (client != null) {
-            client.setScreen(new EditMacroScreen(
-                    manager,
-                    parent,
-                    selectedIndex,
-                    scrollOffset,
-                    editingType,
-                    valueField == null ? initialValue : valueField.getText(),
-                    ticksField == null ? initialTicks : ticksField.getText()
-            ));
-        }
     }
 
     private int parseInt(String value, int fallback) {

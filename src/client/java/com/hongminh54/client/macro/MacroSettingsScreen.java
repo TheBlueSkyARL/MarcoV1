@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 
 public class MacroSettingsScreen extends Screen {
@@ -25,7 +26,7 @@ public class MacroSettingsScreen extends Screen {
     private ButtonWidget loopModeButton;
 
     public MacroSettingsScreen(MacroManager manager, Screen parent) {
-        super(Text.literal("Macro Settings"));
+        super(Text.translatable("macrov1.gui.settings"));
         this.manager = manager;
         this.parent = parent;
         MacroSettings settings = manager.getSelectedMacroObject().settings;
@@ -52,36 +53,36 @@ public class MacroSettingsScreen extends Screen {
         minimumHealthField = addTextField(fieldLeft, top + 104, 58, Float.toString(settings.minimumHealth));
         serverField = addTextField(fieldLeft, top + 142, 190, settings.serverAddress == null ? "" : settings.serverAddress);
 
-        loopModeButton = addDrawableChild(ButtonWidget.builder(Text.literal("Loop: " + (infiniteLoop ? "Infinite" : "Count")), button -> {
+        loopModeButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.loop_mode", loopModeText()), button -> {
             infiniteLoop = !infiniteLoop;
             loopCountField.active = !infiniteLoop;
-            button.setMessage(Text.literal("Loop: " + (infiniteLoop ? "Infinite" : "Count")));
+            button.setMessage(Text.translatable("macrov1.gui.loop_mode", loopModeText()));
         }).dimensions(fieldLeft + 132, top + 28, 104, 20).build());
-        hotkeyButton = addDrawableChild(ButtonWidget.builder(Text.literal("Hotkey: " + MacroHotkeys.displayName(hotkeyCode)), button -> {
+        hotkeyButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.hotkey_label", MacroHotkeys.displayName(hotkeyCode)), button -> {
             capturingHotkey = true;
-            button.setMessage(Text.literal("Press any key..."));
+            button.setMessage(Text.translatable("macrov1.gui.press_any_key"));
         }).dimensions(fieldLeft + 66, top + 104, 124, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Current Server"), button -> {
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.current_server"), button -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.getCurrentServerEntry() != null) {
                 serverField.setText(client.getCurrentServerEntry().address);
             }
         }).dimensions(fieldLeft, top + 166, 92, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Clear Server"), button -> serverField.setText(""))
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.clear_server"), button -> serverField.setText(""))
                 .dimensions(fieldLeft + 98, top + 166, 92, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Stop on death: " + onOff(stopOnDeath)), button -> {
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.stop_on_death", onOff(stopOnDeath)), button -> {
             stopOnDeath = !stopOnDeath;
-            button.setMessage(Text.literal("Stop on death: " + onOff(stopOnDeath)));
+            button.setMessage(Text.translatable("macrov1.gui.stop_on_death", onOff(stopOnDeath)));
         }).dimensions(left, top + 198, 200, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Stop on screen: " + onOff(stopOnScreen)), button -> {
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.stop_on_screen", onOff(stopOnScreen)), button -> {
             stopOnScreen = !stopOnScreen;
-            button.setMessage(Text.literal("Stop on screen: " + onOff(stopOnScreen)));
+            button.setMessage(Text.translatable("macrov1.gui.stop_on_screen", onOff(stopOnScreen)));
         }).dimensions(left + 220, top + 198, 200, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> save())
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.save"), button -> save())
                 .dimensions(left, top + 234, 200, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Back"), button -> close())
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.back"), button -> close())
                 .dimensions(left + 220, top + 234, 200, 20)
                 .build());
     }
@@ -93,12 +94,12 @@ public class MacroSettingsScreen extends Screen {
         int left = center - 210;
         int top = Math.max(14, height / 2 - 142);
 
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Settings: " + manager.getSelectedMacro()), center, top, 0xFFFFFF);
-        drawOption(context, "Loop count / loop delay", "How many times to repeat, and delay between loops in ticks.", left, top + 28);
-        drawOption(context, "Random action delay", "Adds a random delay after actions. Use min and max ticks.", left, top + 66);
-        drawOption(context, "Safety / hotkey", "Minimum health stops playback. Hotkey starts this macro.", left, top + 104);
-        drawOption(context, "Server binding", "Leave empty for any server, or bind this macro to one address.", left, top + 142);
-        drawHint(context, "Tips: 20 ticks = 1 second. Infinite loop runs until Stop is pressed.", left, top + 222);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("macrov1.gui.settings_title", manager.getSelectedMacro()), center, top, 0xFFFFFF);
+        drawOption(context, Text.translatable("macrov1.gui.opt_loop"), Text.translatable("macrov1.gui.opt_loop_desc"), left, top + 28);
+        drawOption(context, Text.translatable("macrov1.gui.opt_random"), Text.translatable("macrov1.gui.opt_random_desc"), left, top + 66);
+        drawOption(context, Text.translatable("macrov1.gui.opt_safety"), Text.translatable("macrov1.gui.opt_safety_desc"), left, top + 104);
+        drawOption(context, Text.translatable("macrov1.gui.opt_server"), Text.translatable("macrov1.gui.opt_server_desc"), left, top + 142);
+        drawHint(context, Text.translatable("macrov1.gui.tips"), left, top + 222);
     }
 
     @Override
@@ -107,15 +108,16 @@ public class MacroSettingsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput keyInput) {
         if (capturingHotkey) {
+            int keyCode = keyInput.key();
             hotkeyCode = keyCode == 256 || keyCode == 259 || keyCode == 261 ? -1 : keyCode;
             capturingHotkey = false;
-            hotkeyButton.setMessage(Text.literal("Hotkey: " + MacroHotkeys.displayName(hotkeyCode)));
+            hotkeyButton.setMessage(Text.translatable("macrov1.gui.hotkey_label", MacroHotkeys.displayName(hotkeyCode)));
             return true;
         }
 
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(keyInput);
     }
 
     @Override
@@ -143,21 +145,21 @@ public class MacroSettingsScreen extends Screen {
         return field;
     }
 
-    private void drawLabel(DrawContext context, String label, int x, int y) {
-        context.drawTextWithShadow(textRenderer, Text.literal(label), x, y, 0xDDDDDD);
+    private void drawOption(DrawContext context, Text label, Text description, int x, int y) {
+        context.drawTextWithShadow(textRenderer, label, x, y, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, description, x, y + 11, 0xA8A8A8);
     }
 
-    private void drawOption(DrawContext context, String label, String description, int x, int y) {
-        context.drawTextWithShadow(textRenderer, Text.literal(label), x, y, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, Text.literal(description), x, y + 11, 0xA8A8A8);
-    }
-
-    private void drawHint(DrawContext context, String description, int x, int y) {
-        context.drawTextWithShadow(textRenderer, Text.literal(description), x, y, 0xFFD966);
+    private void drawHint(DrawContext context, Text description, int x, int y) {
+        context.drawTextWithShadow(textRenderer, description, x, y, 0xFFD966);
     }
 
     private String onOff(boolean value) {
-        return value ? "ON" : "OFF";
+        return Text.translatable(value ? "macrov1.gui.on" : "macrov1.gui.off").getString();
+    }
+
+    private String loopModeText() {
+        return Text.translatable(infiniteLoop ? "macrov1.gui.infinite" : "macrov1.gui.count").getString();
     }
 
     private int parseInt(String value, int fallback) {

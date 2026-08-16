@@ -10,7 +10,7 @@
   "contact": {},
   "license": "MIT",
   "icon": "assets/macrov1/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "fabric-datagen": [
       "com.hongminh54.client.MacroV1DataGenerator"

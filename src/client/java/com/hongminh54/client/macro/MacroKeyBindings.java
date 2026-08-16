@@ -3,9 +3,11 @@ package com.hongminh54.client.macro;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class MacroKeyBindings {
+    private static final KeyBinding.Category CATEGORY = new KeyBinding.Category(Identifier.of("macrov1", "main"));
     private static final MacroHotkeyHandler MACRO_HOTKEY_HANDLER = new MacroHotkeyHandler();
     private static KeyBinding playKey;
     private static KeyBinding recordKey;
@@ -62,7 +64,7 @@ public final class MacroKeyBindings {
                 translationKey,
                 InputUtil.Type.KEYSYM,
                 keyCode,
-                "category.macrov1"
+                CATEGORY
         ));
     }
 }

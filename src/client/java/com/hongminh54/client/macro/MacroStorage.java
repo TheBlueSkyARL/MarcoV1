@@ -71,17 +71,47 @@ public class MacroStorage {
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             Macro macro = gson.fromJson(reader, Macro.class);
             if (macro != null) {
-                macro.name = MacroNames.clean(macro.name);
-                if (macro.actions == null) {
-                    macro.actions = new ArrayList<>();
-                }
-                if (macro.settings == null) {
-                    macro.settings = new MacroSettings();
-                }
+                normalize(macro);
                 macros.add(macro);
             }
         } catch (Exception exception) {
             MacroStatus.error("Skipped invalid macro " + path.getFileName() + ": " + exception.getMessage());
         }
+    }
+
+    private void normalize(Macro macro) {
+        macro.name = MacroNames.clean(macro.name);
+        if (macro.actions == null) {
+            macro.actions = new ArrayList<>();
+        }
+        if (macro.settings == null) {
+            macro.settings = new MacroSettings();
+        }
+        if (macro.settings.serverAddress == null) {
+            macro.settings.serverAddress = "";
+        }
+        if (macro.settings.defaultLoopCount == 0) {
+            macro.settings.defaultLoopCount = 1;
+        }
+        macro.settings.defaultLoopDelayTicks = Math.max(0, macro.settings.defaultLoopDelayTicks);
+        macro.settings.randomDelayMinTicks = Math.max(0, macro.settings.randomDelayMinTicks);
+        macro.settings.randomDelayMaxTicks = Math.max(macro.settings.randomDelayMinTicks, macro.settings.randomDelayMaxTicks);
+        macro.settings.minimumHealth = Math.max(0.0F, macro.settings.minimumHealth);
+
+        List<MacroAction> normalized = new ArrayList<>(macro.actions.size());
+        for (MacroAction action : macro.actions) {
+            if (action == null) {
+                continue;
+            }
+            if (action.type == null) {
+                action.type = MacroActionType.WAIT;
+            }
+            if (action.value == null) {
+                action.value = "";
+            }
+            action.ticks = Math.max(1, action.ticks);
+            normalized.add(action);
+        }
+        macro.actions = normalized;
     }
 }

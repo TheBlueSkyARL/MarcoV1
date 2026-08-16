@@ -2,6 +2,8 @@
 
 ### Một mod được làm ra chơi chơi, dùng để treo máy hoặc làm các tác vụ. Rất phù hợp cho việc cày cuốc trong các máy chủ SkyBlock, RPG,... 
 
+> Phiên bản hiện tại: **1.1.0** — hỗ trợ Minecraft **1.21.11** (Fabric).
+
 ## Các phím tắt mặc định
 
 - `F7`: Mở menu quản lí macro
@@ -9,6 +11,8 @@
 - `F9`: Bắt đầu/dừng quay macro
 - `F10`: Dừng quá trình macro
 - `F11`: Tạm dừng/tiếp tục chạy macro
+
+> Giao diện hỗ trợ tiếng Việt (`vi_vn`) và tiếng Anh (`en_us`), tự chuyển theo ngôn ngữ game của bạn.
 
 ## Lệnh
 
@@ -46,6 +50,10 @@
 /macro settings server clear
 /macro settings server <address>
 ```
+
+### Lưu ý về `/macro play`
+
+Lệnh `/macro play` không có tham số sẽ chạy **macro đang được chọn** hiện tại. Để tránh nhầm lẫn, hãy dùng `/macro select <name>` trước, hoặc ghi rõ tên: `/macro play <name>`.
 
 # Lưu ý nhỏ:
 - Mod được làm ra khá sơ sài nên sẽ có một số lỗi không đáng có và sẽ được tôi khắc phục vào một dịp đẹp trời :v

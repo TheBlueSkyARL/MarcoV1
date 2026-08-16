@@ -11,6 +11,17 @@ import java.util.List;
 public class MacroScreen extends Screen {
     private final MacroManager manager;
     private int selectedIndex;
+    private ButtonWidget playButton;
+    private ButtonWidget recordButton;
+    private ButtonWidget stopButton;
+    private ButtonWidget pauseButton;
+    private ButtonWidget clearButton;
+    private ButtonWidget reloadButton;
+    private ButtonWidget settingsButton;
+    private ButtonWidget deleteButton;
+    private ButtonWidget createButton;
+    private ButtonWidget editButton;
+    private ButtonWidget duplicateButton;
 
     public MacroScreen(MacroManager manager) {
         super(Text.literal("MacroV1"));
@@ -29,61 +40,76 @@ public class MacroScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal(">"), button -> selectRelative(1))
                 .dimensions(center + 102, top, 24, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Play"), button -> manager.playSelected(0, -1))
+        playButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.play"), button -> manager.playSelected(0, -1))
                 .dimensions(center - 100, top + 28, 96, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal(manager.isRecording() ? "Save" : "Record"), button -> {
+        recordButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.record"), button -> {
             if (manager.isRecording()) {
                 manager.stopRecordingAndSave();
             } else {
                 manager.startRecording(manager.getSelectedMacro());
             }
-            refresh();
         }).dimensions(center + 4, top + 28, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Stop"), button -> manager.stopPlayback())
-                .dimensions(center - 100, top + 52, 96, 20)
-                .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal(manager.isPaused() ? "Resume" : "Pause"), button -> {
-            manager.togglePausePlayback();
-            refresh();
-        }).dimensions(center + 4, top + 52, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Clear"), button -> {
-            manager.clearSelected();
-            refresh();
-        }).dimensions(center - 100, top + 76, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Reload"), button -> {
-            manager.reload();
-            refresh();
-        }).dimensions(center + 4, top + 76, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Settings"), button -> {
+        stopButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.stop"), button -> {
+            if (manager.isRecording()) {
+                manager.stopRecordingAndSave();
+            }
+            if (manager.isPlaying()) {
+                manager.stopPlayback();
+            }
+        }).dimensions(center - 100, top + 52, 96, 20).build());
+        pauseButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.pause"), button -> manager.togglePausePlayback())
+                .dimensions(center + 4, top + 52, 96, 20).build());
+        clearButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.clear"), button -> manager.clearSelected())
+                .dimensions(center - 100, top + 76, 96, 20).build());
+        reloadButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.reload"), button -> manager.reload())
+                .dimensions(center + 4, top + 76, 96, 20).build());
+        settingsButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.settings"), button -> {
                     if (client != null) {
                         client.setScreen(new MacroSettingsScreen(manager, this));
                     }
                 })
                 .dimensions(center - 100, top + 100, 96, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Delete"), button -> {
-                    manager.deleteSelected();
-                    refresh();
-                }).dimensions(center + 4, top + 100, 96, 20)
+        deleteButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.delete"), button -> manager.deleteSelected())
+                .dimensions(center + 4, top + 100, 96, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Create Macro"), button -> {
+        createButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.create"), button -> {
             if (client != null) {
                 client.setScreen(new CreateMacroScreen(manager, this));
             }
         }).dimensions(center - 100, top + 124, 200, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Edit Actions"), button -> {
+        editButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.edit_actions"), button -> {
             if (client != null) {
                 client.setScreen(new EditMacroScreen(manager, this));
             }
         }).dimensions(center - 100, top + 148, 200, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Duplicate"), button -> {
-            manager.duplicateSelected();
-            refresh();
-        }).dimensions(center - 100, top + 172, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Folder"), button -> net.minecraft.util.Util.getOperatingSystem().open(manager.getStorage().getMacroDirectory()))
+        duplicateButton = addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.duplicate"), button -> manager.duplicateSelected())
+                .dimensions(center - 100, top + 172, 96, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("macrov1.gui.folder"), button -> net.minecraft.util.Util.getOperatingSystem().open(manager.getStorage().getMacroDirectory()))
                 .dimensions(center + 4, top + 172, 96, 20)
                 .build());
+    }
+
+    @Override
+    public void tick() {
+        boolean hasMacro = !manager.getMacros().isEmpty();
+        Macro macro = hasMacro ? manager.getSelectedMacroObject() : null;
+        boolean hasActions = macro != null && !macro.actions.isEmpty();
+        boolean recording = manager.isRecording();
+        boolean playing = manager.isPlaying();
+
+        recordButton.setMessage(Text.translatable(recording ? "macrov1.gui.save" : "macrov1.gui.record"));
+        recordButton.active = hasMacro || recording;
+        pauseButton.setMessage(Text.translatable(manager.isPaused() ? "macrov1.gui.resume" : "macrov1.gui.pause"));
+        pauseButton.active = playing;
+        stopButton.active = playing || recording;
+        playButton.active = hasActions;
+        clearButton.active = hasActions;
+        deleteButton.active = hasMacro;
+        duplicateButton.active = hasMacro;
+        editButton.active = hasActions;
+        settingsButton.active = hasMacro;
     }
 
     @Override
@@ -95,11 +121,12 @@ public class MacroScreen extends Screen {
 
         context.drawCenteredTextWithShadow(textRenderer, title, center, top, 0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal(macro.name), center, top + 30, 0xAEEA00);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(macro.actions.size() + " actions"), center, top + 44, 0xCCCCCC);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Loop " + manager.loopText(macro.settings.defaultLoopCount)
-                + " | Delay " + macro.settings.defaultLoopDelayTicks
-                + " | Hotkey " + MacroHotkeys.displayName(macro.settings.hotkeyCode)), center, top + 58, 0xCCCCCC);
-        context.drawTextWithShadow(textRenderer, Text.literal("F7 Menu  F8 Play  F9 Record  F10 Stop  F11 Pause"), center - 144, top + 246, 0xAAAAAA);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("macrov1.gui.actions", macro.actions.size()), center, top + 44, 0xCCCCCC);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("macrov1.gui.macro_line",
+                manager.loopText(macro.settings.defaultLoopCount),
+                macro.settings.defaultLoopDelayTicks,
+                MacroHotkeys.displayName(macro.settings.hotkeyCode)), center, top + 58, 0xCCCCCC);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("macrov1.gui.footer"), center, top + 246, 0xAAAAAA);
     }
 
     @Override
@@ -115,7 +142,6 @@ public class MacroScreen extends Screen {
 
         selectedIndex = Math.floorMod(selectedIndex + offset, macros.size());
         manager.select(macros.get(selectedIndex).name);
-        refresh();
     }
 
     private void syncSelectedIndex() {
@@ -127,11 +153,5 @@ public class MacroScreen extends Screen {
             }
         }
         selectedIndex = 0;
-    }
-
-    private void refresh() {
-        if (client != null) {
-            client.setScreen(new MacroScreen(manager));
-        }
     }
 }

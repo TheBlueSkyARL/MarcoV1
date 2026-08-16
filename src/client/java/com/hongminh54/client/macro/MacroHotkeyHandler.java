@@ -16,13 +16,12 @@ public class MacroHotkeyHandler {
             return;
         }
 
-        long handle = client.getWindow().getHandle();
         for (Macro macro : manager.getMacros()) {
             if (macro.settings == null || macro.settings.hotkeyCode < 0) {
                 continue;
             }
 
-            boolean pressed = InputUtil.isKeyPressed(handle, macro.settings.hotkeyCode);
+            boolean pressed = InputUtil.isKeyPressed(client.getWindow(), macro.settings.hotkeyCode);
             boolean wasPressed = previousStates.getOrDefault(macro.name, false);
             previousStates.put(macro.name, pressed);
             if (pressed && !wasPressed) {
